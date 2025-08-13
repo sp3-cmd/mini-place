@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCanvas } from "../hooks/use-canvas";
+import { SansSquares } from "../test/sans.undertale";
+import { Coordenadas } from "./Coordenadas";
 
 interface $Canvas {
     width: number;
@@ -12,17 +14,27 @@ export interface Square {
     color: string;
 }
 
+interface Coords {
+    xDown: null | number;
+    xUp: null | number;
+}
+
 export const Canvas = (p: $Canvas) => {
     const { scale, color, updateCanvas, initial, doZoom, zoomSpeed, offset } = useCanvas((canvas) => canvas);
     const CanvasInitial = useRef<HTMLCanvasElement | null>(null);
-    const [squares, setSquares] = useState<Square[]>([]);
+
+    const [squares, setSquares] = useState<Square[]>([]); // SansSquares
+
+    const coordsRef = useRef<Coords>({ xDown: null, xUp: null });
 
     const CELL_SIZE = 1;
+    const DRAG_THRESHOLD = 5; // Ref de diferencia de pixeles minimos para realizar el movimiento de camara
 
     // Variables para drag
     const dragging = useRef(false);
     const dragStart = useRef({ x: 0, y: 0 });
     const dragOffsetStart = useRef({ x: 0, y: 0 });
+
 
     // Render canvas con offset y scale
     const render = () => {
@@ -48,12 +60,10 @@ export const Canvas = (p: $Canvas) => {
     const addSquare = (x: number, y: number) => {
         const snappedX = Math.floor(x / CELL_SIZE) * CELL_SIZE;
         const snappedY = Math.floor(y / CELL_SIZE) * CELL_SIZE;
-        const exists = squares.some(
-            (sq) => sq.x === snappedX && sq.y === snappedY
-        );
-        if (!exists) {
-            setSquares((prev) => [...prev, { x: snappedX, y: snappedY, color }]);
-        }
+        // Añadir el Square independientemente de si existe o no ya.
+        setSquares((prev) => [...prev, { x: snappedX, y: snappedY, color }]);
+        console.log("123")
+        console.log(JSON.stringify(squares))
     };
 
     // // Zoom al centro del canvas con animación simple (opcional)
@@ -73,10 +83,17 @@ export const Canvas = (p: $Canvas) => {
 
         // CLICK para dibujar
         const onClick = (e: MouseEvent) => {
-            const rect = canvas.getBoundingClientRect();
-            const x = (e.clientX - rect.left - offset.x) / scale;
-            const y = (e.clientY - rect.top - offset.y) / scale;
-            addSquare(x, y);
+            e.preventDefault();
+            if (coordsRef.current.xDown !== coordsRef.current.xUp || Math.round(scale) <= 4) {
+                e.preventDefault()
+            } else {
+                console.log('no dragg')
+
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left - offset.x) / scale;
+                const y = (e.clientY - rect.top - offset.y) / scale;
+                addSquare(x, y);
+            }
         };
 
         // WHEEL para zoom con mouse
@@ -86,6 +103,8 @@ export const Canvas = (p: $Canvas) => {
             const mouseX = e.clientX - rect.left;
             const mouseY = e.clientY - rect.top;
 
+            //deltaY = -100 | 100
+            console.log(e.deltaY)
             const zoomFactor = e.deltaY < 0 ? 1 + zoomSpeed : 1 - zoomSpeed;
             const newScale = scale * zoomFactor;
 
@@ -94,25 +113,39 @@ export const Canvas = (p: $Canvas) => {
 
         // MOUSE DOWN para iniciar drag
         const onMouseDown = (e: MouseEvent) => {
+            e.preventDefault()
+
+            coordsRef.current.xDown = e.clientX;
+
             dragging.current = true;
             dragStart.current = { x: e.clientX, y: e.clientY };
             dragOffsetStart.current = { ...offset };
         };
 
         // MOUSE UP para finalizar drag
-        const onMouseUp = () => {
+        const onMouseUp = (e: MouseEvent) => {
+            e.preventDefault()
+            coordsRef.current.xUp = e.clientX;
+
             dragging.current = false;
         };
 
         // MOUSE MOVE para arrastrar
         const onMouseMove = (e: MouseEvent) => {
             if (!dragging.current) return;
+
             const dx = e.clientX - dragStart.current.x;
             const dy = e.clientY - dragStart.current.y;
-            updateCanvas('offset', {
+
+            // No mover hasta pasar el threshold
+            if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) {
+                return;
+            }
+
+            updateCanvas("offset", {
                 x: dragOffsetStart.current.x + dx,
                 y: dragOffsetStart.current.y + dy,
-            })
+            });
         };
 
         canvas.addEventListener("click", onClick);
@@ -171,30 +204,16 @@ export const Canvas = (p: $Canvas) => {
             }}
             className="bg-primary z-1"
         >
+            <Coordenadas 
+            lastSquareX={squares.length > 0 ? squares[squares.length-1].x : false}
+            lastSquareY={squares.length > 0 ? squares[squares.length-1].y : false}
+            />
             <canvas
                 className="border"
                 ref={CanvasInitial}
                 id="canvas"
                 style={{ userSelect: "none" }}
             ></canvas>
-            <div
-                style={{
-                    position: "absolute",
-                    top: 5,
-                    right: 5,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 4,
-                    zIndex: 10,
-                }}
-            >
-                <button onClick={zoomIn} style={{ width: 30, height: 30 }}>
-                    +
-                </button>
-                <button onClick={zoomOut} style={{ width: 30, height: 30 }}>
-                    -
-                </button>
-            </div>
         </div>
     );
 };
