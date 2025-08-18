@@ -11,6 +11,6 @@ export const prisma =
     log: ["query"], // opcional, útil en desarrollo
     
   }
-).$extends(withPulse({apiKey: "postgres://84d8df78bda88df6611bd5a5c1122b5b9514b3848495c6b8e060cad9973c9b83:sk_4L0-LF9GzPVVIayAOmkQu@db.prisma.io:5432/?sslmode=require"}));
+).$extends(withPulse({apiKey: process.env.PRISMA_API_KEY_PULSE}));
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
