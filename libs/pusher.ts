@@ -1,3 +1,3 @@
 import Pusher from "pusher-js";
 
-export const pusherClient = new Pusher('8489054707b7efc8fccb', {cluster: 'sa1'});
+export const pusherClient = new Pusher(process.env.PUSHER_API_KEY, {cluster: 'sa1'});
