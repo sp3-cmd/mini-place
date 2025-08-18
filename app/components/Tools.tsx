@@ -1,5 +1,5 @@
 import { Github, Minus, Plus, ZoomIn } from "lucide-react";
-import { JSX, useId, useRef, useState } from "react";
+import { JSX, useRef, useState } from "react";
 import { useCanvas } from "../hooks/use-canvas";
 import { Modal } from "./Modal";
 
@@ -12,8 +12,6 @@ export const Tools = () => {
 
     const [ModalInfo, setModalInfo] = useState(false);
 
-    const inputId = useId();
-    // Referencia del centro del Canvas
     const CenterRef = useRef<HTMLDivElement>(null);
 
     const { scale, updateCanvas, canvas, doZoom, zoomSpeed } = useCanvas((canvas) => canvas)
@@ -56,14 +54,6 @@ export const Tools = () => {
             label: 'Zoom Out',
             handle: () => { handleZoom('out') },
         },
-        {
-            icon: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor" className="size-4.5"><path d="M240-120q-45 0-89-22t-71-58q26 0 53-20.5t27-59.5q0-50 35-85t85-35q50 0 85 35t35 85q0 66-47 113t-113 47Zm230-240L360-470l358-358q11-11 27.5-11.5T774-828l54 54q12 12 12 28t-12 28L470-360Z"></path></svg>,
-            label: 'Color Palette',
-            handle: () => {
-                const inpit = document.getElementById(inputId);
-                inpit?.click()
-            },
-        }
     ]
 
     return (
@@ -89,19 +79,18 @@ export const Tools = () => {
 
             <div className="flex flex-col gap-2">
                 {$Tools.map((i, index) => (
-                    <div className=" bg-primary-200 hover:bg-primary-300 ease transition-all cursor-pointer p-2 rounded-full hover:shadow-lg shadow-sm text-white" onClick={i.handle} title={i.label} key={index}>
+                    <div className=" bg-[#2c3640] hover:bg-[#4d555d] ease transition-all cursor-pointer p-2 rounded-full hover:shadow-lg shadow-sm text-white" onClick={i.handle} title={i.label} key={index}>
                         {i.icon}
                     </div>
                 ))}
-                <input onChange={(e) => { updateCanvas('color', e.target.value) }} hidden id={inputId} type="color" />
             </div>
 
             <div className="fixed flex items-center justify-center gap-2 right-0 p-2 top-0">
-                <div className="flex items-center gap-2 justify-center bg-primary-200 hover:bg-primary-300 ease transition-all cursor-pointer p-2 rounded-full hover:shadow-lg shadow-sm text-white" title="">
+                <div className="flex items-center gap-2 justify-center bg-[#2c3640] hover:bg-[#4d555d] ease transition-all cursor-pointer p-2 rounded-full hover:shadow-lg shadow-sm text-white" title="">
                     <span className="text-sm">{Math.round(Math.round(scale) * 100 / 75)}%</span> <ZoomIn size={18} />
                 </div>
 
-                <a href="https://github.com/sp3-cmd/mini-place" target="_blank" className="flex items-center gap-2 justify-center bg-primary-200 hover:bg-primary-300 ease transition-all cursor-pointer p-2 rounded-full hover:shadow-lg shadow-sm text-white" title="">
+                <a href="https://github.com/sp3-cmd/mini-place" target="_blank" className="flex items-center gap-2 justify-center bg-[#2c3640] hover:bg-[#4d555d] ease transition-all cursor-pointer p-2 rounded-full hover:shadow-lg shadow-sm text-white" title="">
                    <Github size={18} />
                 </a>
             </div>

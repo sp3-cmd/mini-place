@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCanvas } from "../hooks/use-canvas";
-import { SansSquares } from "../test/sans.undertale";
-import { Coordenadas } from "./Coordenadas";
+import { HerramientaColoresCoordenadas } from "./Coordenadas";
+import { Square } from "lucide-react";
 
 interface $Canvas {
     width: number;
@@ -9,9 +9,11 @@ interface $Canvas {
 }
 
 export interface Square {
+    id: string;
     x: number;
     y: number;
     color: string;
+    tk: string;
 }
 
 interface Coords {
@@ -20,11 +22,10 @@ interface Coords {
 }
 
 export const Canvas = (p: $Canvas) => {
-    const { scale, color, updateCanvas, initial, doZoom, zoomSpeed, offset } = useCanvas((canvas) => canvas);
+    const { scale, color, updateCanvas, initial, doZoom, zoomSpeed, offset, addSquare, squares, squaresGhost, removeSquare } = useCanvas((canvas) => canvas);
     const CanvasInitial = useRef<HTMLCanvasElement | null>(null);
 
-    const [squares, setSquares] = useState<Square[]>([]); // SansSquares
-
+    // squares-ghosts
     const coordsRef = useRef<Coords>({ xDown: null, xUp: null });
 
     const CELL_SIZE = 1;
@@ -50,6 +51,13 @@ export const Canvas = (p: $Canvas) => {
 
         ctx.setTransform(scale, 0, 0, scale, offset.x, offset.y);
 
+        // renderize square-ghosts
+        for (const sq of squaresGhost) {
+            ctx.fillStyle = color;
+            ctx.fillRect(sq.x, sq.y, CELL_SIZE, CELL_SIZE);
+        }
+
+        // renderize squares
         for (const sq of squares) {
             ctx.fillStyle = sq.color;
             ctx.fillRect(sq.x, sq.y, CELL_SIZE, CELL_SIZE);
@@ -57,14 +65,7 @@ export const Canvas = (p: $Canvas) => {
     };
 
     // Añade cuadrado ajustado a la grilla
-    const addSquare = (x: number, y: number) => {
-        const snappedX = Math.floor(x / CELL_SIZE) * CELL_SIZE;
-        const snappedY = Math.floor(y / CELL_SIZE) * CELL_SIZE;
-        // Añadir el Square independientemente de si existe o no ya.
-        setSquares((prev) => [...prev, { x: snappedX, y: snappedY, color }]);
-        console.log("123")
-        console.log(JSON.stringify(squares))
-    };
+    // addSquare function (x)
 
     // // Zoom al centro del canvas con animación simple (opcional)
     // const doZoom = (newScale: number, centerX: number, centerY: number) => {
@@ -87,12 +88,16 @@ export const Canvas = (p: $Canvas) => {
             if (coordsRef.current.xDown !== coordsRef.current.xUp || Math.round(scale) <= 4) {
                 e.preventDefault()
             } else {
-                console.log('no dragg')
-
                 const rect = canvas.getBoundingClientRect();
                 const x = (e.clientX - rect.left - offset.x) / scale;
                 const y = (e.clientY - rect.top - offset.y) / scale;
-                addSquare(x, y);
+                
+                // If type not equals "contextmenu" this means that event are (e) => "click" normal
+                if(e.type === 'contextmenu') {
+                    removeSquare(x, y)
+                } else {
+                    addSquare(x, y);
+                }
             }
         };
 
@@ -104,7 +109,6 @@ export const Canvas = (p: $Canvas) => {
             const mouseY = e.clientY - rect.top;
 
             //deltaY = -100 | 100
-            console.log(e.deltaY)
             const zoomFactor = e.deltaY < 0 ? 1 + zoomSpeed : 1 - zoomSpeed;
             const newScale = scale * zoomFactor;
 
@@ -149,6 +153,7 @@ export const Canvas = (p: $Canvas) => {
         };
 
         canvas.addEventListener("click", onClick);
+        canvas.addEventListener("contextmenu", onClick)
         canvas.addEventListener("wheel", onWheel, { passive: false });
         canvas.addEventListener("mousedown", onMouseDown);
         window.addEventListener("mouseup", onMouseUp);
@@ -156,6 +161,7 @@ export const Canvas = (p: $Canvas) => {
 
         return () => {
             canvas.removeEventListener("click", onClick);
+            canvas.removeEventListener("contextmenu", onClick)
             canvas.removeEventListener("wheel", onWheel);
             canvas.removeEventListener("mousedown", onMouseDown);
             window.removeEventListener("mouseup", onMouseUp);
@@ -163,28 +169,9 @@ export const Canvas = (p: $Canvas) => {
         };
     }, [scale, offset, squares]);
 
-    // BOTONES para zoom + y -
-    const zoomIn = () => {
-        const canvas = CanvasInitial.current;
-        if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        doZoom(scale * (1 + zoomSpeed), centerX, centerY);
-    };
-
-    const zoomOut = () => {
-        const canvas = CanvasInitial.current;
-        if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        doZoom(scale * (1 - zoomSpeed), centerX, centerY);
-    };
-
     useEffect(() => {
         render();
-    }, [scale, squares, offset]);
+    }, [scale, squares, offset, squaresGhost, color]);
 
     useEffect(() => {
         const canvas = CanvasInitial.current;
@@ -204,12 +191,13 @@ export const Canvas = (p: $Canvas) => {
             }}
             className="bg-primary z-1"
         >
-            <Coordenadas 
-            lastSquareX={squares.length > 0 ? squares[squares.length-1].x : false}
-            lastSquareY={squares.length > 0 ? squares[squares.length-1].y : false}
+            <HerramientaColoresCoordenadas
+                lastSquareX={squares.length > 0 ? squares[squares.length - 1].x : false}
+                lastSquareY={squares.length > 0 ? squares[squares.length - 1].y : false}
+                squareGhost={squaresGhost}
             />
             <canvas
-                className="border"
+                className="border border-transparent"
                 ref={CanvasInitial}
                 id="canvas"
                 style={{ userSelect: "none" }}

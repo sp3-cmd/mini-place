@@ -22,7 +22,7 @@ export const Modal = (p: $Modal) => {
             done: true,
         },
         {
-            label: 'Guardar información',
+            label: 'Guardar información (prisma.db)',
             done: true,
         },
         {
@@ -55,7 +55,7 @@ export const Modal = (p: $Modal) => {
                                     <X size={15} />
                                 </button>
                             </div>
-                            <div className="text-lg"><h3 className="text-white text-[30px]">Mini Place v0.0.2-alpha</h3></div>
+                            <div className="text-lg"><h3 className="text-white text-[30px]">Mini Place v0.0.3-alpha</h3></div>
                             <div className="text-sm flex items-center mb-4 gap-2 justify-center">
                                 <div className="text-[#a09fa4]">Repo: <a href="https://github.com/sp3-cmd/mini-place" className="underline text-blue-500">/mini-place</a></div>
                                 <div className="text-[#a09fa4]">-</div>

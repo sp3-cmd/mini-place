@@ -1,0 +1,7 @@
+-- CreateTable
+CREATE TABLE "Canvas" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "x" TEXT NOT NULL,
+    "y" TEXT NOT NULL,
+    "color" TEXT NOT NULL
+);
